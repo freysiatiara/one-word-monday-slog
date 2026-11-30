@@ -34,6 +34,11 @@ def main():
         handle.flush()
         os.fsync(handle.fileno())
     os.chmod(output, 0o644)
+    # Read-back guard: the bytes on disk must be exactly the entry word.
+    with open(output, "rb") as handle:
+        written = handle.read()
+    if written != b"Slog" or not 1 <= len(written) <= 16:
+        raise SystemExit("entry guard failed: output is not exactly b'Slog'")
 
 
 if __name__ == "__main__":
